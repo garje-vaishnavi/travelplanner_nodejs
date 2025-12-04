@@ -193,7 +193,7 @@ export function getPuneResponse(message) {
   // 1) *** GREETING ***
   if (["hi", "hii", "hello", "hey"].some(w => text.includes(w))) {
     return `
-Hi! 👋 Main aapki **Pune Travel Guide** hoon!  
+Hi! 👋 Main aapki kya madat karu pune mein ghumne ke liye!  
 Aap kiske saath ghoomne ja rahe ho?
 
 🔹 Couple ❤️  
@@ -211,7 +211,7 @@ Aapka mood bhi batao: romantic / nature / food / temples / shopping / trek / sun
 
   // 2) *** CATEGORIES ***
   const categories = {
-    couple: ["couple", "husband", "wife", "girlfriend", "boyfriend"],
+    couple: ["bayko","patni","navra","pati","lover","couple", "husband", "wife", "girlfriend", "boyfriend"],
     friends: ["friend"],
     family: ["family", "famiky"],
     kids: ["kid", "child", "children"],
@@ -240,11 +240,7 @@ Aapka mood bhi batao: romantic / nature / food / temples / shopping / trek / sun
   // no category yet → ask again
   if (!selectedCategory) {
     return `
-Pune Guide ready! Batao:  
-🔹 Couple / Friends / Family / Parents / Kids / Solo / Tourist  
-🔹 Mood? romantic / food / temples / trek / shopping / sunrise / sunset / movies / hill  
-
-Example: “Couple romantic 1-day plan with sunset.”
+kya mein suggest karu aapke liye?
     `;
   }
 
@@ -252,11 +248,11 @@ Example: “Couple romantic 1-day plan with sunset.”
   const results = PLACES.filter(p => p.tags.includes(selectedCategory));
 
   if (results.length === 0) {
-    return "No places found for this category.";
+    return "can i suggest you something";
   }
 
   // final UI-friendly response with IMAGES
-  let final = `🌟 Best Places for **${selectedCategory.toUpperCase()}**\n`;
+  let final = `🌟 Best Places for  **${selectedCategory.toUpperCase()}**\n`;
 
   results.forEach(p => {
     final += `
