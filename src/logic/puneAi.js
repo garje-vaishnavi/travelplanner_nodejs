@@ -1,5 +1,8 @@
 // src/logic/puneAi.js
 
+// ---------------------------
+// PLACE DATA
+// ---------------------------
 export const PLACES = [
   // -----------------------
   // HISTORICAL PLACES
@@ -13,7 +16,7 @@ export const PLACES = [
     maps: "https://maps.app.goo.gl/HLvC3E2p6k2G8FQF7",
     foodNearby: "FC Road, Shaniwar Peth",
     entry: "₹25",
-    image: "shaniwarwada"  // matches shaniwarwada.avif
+    image: "shaniwarwada"
   },
   {
     name: "Aga Khan Palace",
@@ -27,9 +30,7 @@ export const PLACES = [
     image: "aagakhanpalace"
   },
 
-  // -----------------------
   // TEMPLES
-  // -----------------------
   {
     name: "Swaminarayan Temple",
     tags: ["temples", "family", "parents", "kids"],
@@ -51,9 +52,7 @@ export const PLACES = [
     image: "balajitemple"
   },
 
-  // -----------------------
   // NATURE / GARDENS
-  // -----------------------
   {
     name: "Pu La Deshpande Garden",
     tags: ["couple", "family", "relax", "nature", "kids"],
@@ -86,9 +85,7 @@ export const PLACES = [
     image: "sarsbaag"
   },
 
-  // -----------------------
   // SUNRISE / SUNSET
-  // -----------------------
   {
     name: "Parvati Hill",
     tags: ["sunset", "sunrise", "couple", "friends", "tourist"],
@@ -120,9 +117,7 @@ export const PLACES = [
     image: "khadakwasla"
   },
 
-  // -----------------------
-  // TREKKING / ADVENTURE
-  // -----------------------
+  // TREKKING
   {
     name: "Sinhagad Fort",
     tags: ["trek", "friends", "tourist", "sunrise"],
@@ -133,20 +128,8 @@ export const PLACES = [
     entry: "₹20",
     image: "sinhgad"
   },
-  {
-    name: "Kalsubai Peak",
-    tags: ["trek", "friends", "tourist"],
-    why: "Highest peak of Maharashtra.",
-    timeNeeded: "Full day",
-    bestTime: "Early Morning",
-    maps: "https://maps.app.goo.gl/yZkaH5T1y8m7XAFv5",
-    entry: "Free",
-    image: "kalsubaishikhar"
-  },
 
-  // -----------------------
-  // LAKES / GETAWAYS
-  // -----------------------
+  // LAKES
   {
     name: "Pawna Lake",
     tags: ["getaway", "couple", "friends", "sunset"],
@@ -166,9 +149,7 @@ export const PLACES = [
     image: "mulshilake"
   },
 
-  // -----------------------
-  // SHOPPING / FOOD / CAFE
-  // -----------------------
+  // SHOPPING & FOOD
   {
     name: "FC Road",
     tags: ["shopping", "food", "friends", "couple"],
@@ -187,19 +168,8 @@ export const PLACES = [
     maps: "https://maps.app.goo.gl/qaZ7B2q7yF8V",
     image: "koregaonpark"
   },
-  {
-    name: "Phoenix Mall",
-    tags: ["shopping", "food", "movies", "family"],
-    why: "Biggest mall with brands & cinema.",
-    timeNeeded: "2–3 hours",
-    bestTime: "Afternoon/Evening",
-    maps: "https://maps.app.goo.gl/xDEpGxJtKY",
-    image: "phoniex"
-  },
 
-  // -----------------------
   // MUSEUM
-  // -----------------------
   {
     name: "Kelkar Museum",
     tags: ["history", "family", "tourist"],
@@ -209,7 +179,98 @@ export const PLACES = [
     maps: "https://maps.app.goo.gl/hTrzS2eyeD",
     image: "kelkarmuseum"
   }
-  
-]
-;
+];
 
+
+
+
+// ---------------------------
+// RESPONSE LOGIC
+// ---------------------------
+export function getPuneResponse(message) {
+  const text = message.toLowerCase();
+
+  // 1) *** GREETING ***
+  if (["hi", "hii", "hello", "hey"].some(w => text.includes(w))) {
+    return `
+Hi! 👋 Main aapki **Pune Travel Guide** hoon!  
+Aap kiske saath ghoomne ja rahe ho?
+
+🔹 Couple ❤️  
+🔹 Friends 😎  
+🔹 Family 👨‍👩‍👧‍👦  
+🔹 Parents 👵👴  
+🔹 Husband–Wife 💑  
+🔹 Kids 👶  
+🔹 Solo 🧳  
+🔹 Tourist 🌍  
+
+Aapka mood bhi batao: romantic / nature / food / temples / shopping / trek / sunrise / sunset / movies / hill station.
+    `;
+  }
+
+  // 2) *** CATEGORIES ***
+  const categories = {
+    couple: ["couple", "husband", "wife", "girlfriend", "boyfriend"],
+    friends: ["friend"],
+    family: ["family", "famiky"],
+    kids: ["kid", "child", "children"],
+    parents: ["parent", "mom", "dad"],
+    solo: ["solo"],
+    tourist: ["tourist"],
+    trek: ["trek"],
+    shopping: ["shopping", "shop"],
+    temples: ["temple"],
+    food: ["food", "cafe", "eat"],
+    sunrise: ["sunrise"],
+    sunset: ["sunset"],
+    hill: ["hill", "mountain"]
+  };
+
+  // detect category
+  let selectedCategory = null;
+
+  for (const key in categories) {
+    if (categories[key].some(w => text.includes(w))) {
+      selectedCategory = key;
+      break;
+    }
+  }
+
+  // no category yet → ask again
+  if (!selectedCategory) {
+    return `
+Pune Guide ready! Batao:  
+🔹 Couple / Friends / Family / Parents / Kids / Solo / Tourist  
+🔹 Mood? romantic / food / temples / trek / shopping / sunrise / sunset / movies / hill  
+
+Example: “Couple romantic 1-day plan with sunset.”
+    `;
+  }
+
+  // filter matching places
+  const results = PLACES.filter(p => p.tags.includes(selectedCategory));
+
+  if (results.length === 0) {
+    return "No places found for this category.";
+  }
+
+  // final UI-friendly response with IMAGES
+  let final = `🌟 Best Places for **${selectedCategory.toUpperCase()}**\n`;
+
+  results.forEach(p => {
+    final += `
+### ${p.name}
+🔹 Why: ${p.why}  
+🔹 Time needed: ${p.timeNeeded}  
+🔹 Best time: ${p.bestTime}  
+🔹 Maps: ${p.maps}  
+🔹 Entry: ${p.entry || "Free"}  
+
+image:${p.image}
+----------------------------------------  
+`;
+  });
+
+  return final;
+}

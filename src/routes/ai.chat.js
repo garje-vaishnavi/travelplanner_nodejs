@@ -4,7 +4,6 @@ import { getPuneResponse } from "../logic/puneAi.js";
 
 const router = express.Router();
 
-
 router.post("/chat", (req, res) => {
   const { message } = req.body;
 
@@ -12,6 +11,5 @@ router.post("/chat", (req, res) => {
 
   return res.json({ reply });
 });
-
 
 export default router;
